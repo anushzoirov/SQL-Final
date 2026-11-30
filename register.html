@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Create an account — ORTAQ</title>
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="js/translations.js" defer></script>
+  <script src="data/companies.js" defer></script>
+  <script src="js/anushervon.js" defer></script>
+  <script src="js/darkhan.js" defer></script>
+  <script src="js/sabina.js" defer></script>
+  <script src="js/assem.js" defer></script>
+</head>
+<body>
+  <main>
+    <div class="container form-page">
+      <header class="page-head">
+        <h1 data-i18n="register.title">Create an account</h1>
+        <p data-i18n="register.lead">One account is either an investor account or a business account.</p>
+      </header>
+
+      <div id="register-notice"></div>
+
+      <form id="register-form" novalidate>
+        <!-- Step 1: who are you? -->
+        <fieldset class="step" id="step-role">
+          <legend class="step-title" data-i18n="register.step1">Step 1 of 2 · What do you want to do?</legend>
+          <div class="role-picker">
+            <label class="role-option">
+              <input type="radio" name="role" value="investor">
+              <strong data-i18n="register.roleInvestor">I want to invest</strong>
+              <small data-i18n="register.roleInvestorHint">Buy shares in Kazakh small businesses and track them in a portfolio.</small>
+            </label>
+            <label class="role-option">
+              <input type="radio" name="role" value="business">
+              <strong data-i18n="register.roleBusiness">I want to raise money</strong>
+              <small data-i18n="register.roleBusinessHint">List my company, offer a share and follow investors in a dashboard.</small>
+            </label>
+          </div>
+          <p class="field-error" id="role-error"></p>
+          <button class="btn btn-primary" type="button" id="role-next" data-i18n="register.next">Continue</button>
+        </fieldset>
+
+        <!-- Step 2: details -->
+        <div class="step form-grid hidden" id="step-details">
+          <p class="step-title"><span data-i18n="register.step2">Step 2 of 2 · Your details</span> · <button class="link-btn" type="button" id="role-back" data-i18n="register.back">Change role</button></p>
+        <div class="field">
+          <label for="full-name" data-i18n="form.fullName">Full name</label>
+          <input id="full-name" name="full_name" type="text" autocomplete="name" required>
+          <p class="field-error" id="full-name-error"></p>
+        </div>
+
+        <div class="form-row">
+          <div class="field">
+            <label for="email" data-i18n="form.email">Email</label>
+            <input id="email" name="email" type="email" autocomplete="email" required>
+            <p class="field-error" id="email-error"></p>
+          </div>
+          <div class="field">
+            <label for="phone" data-i18n="form.phone">Phone</label>
+            <input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="+7 701 234 56 78" required>
+            <p class="field-error" id="phone-error"></p>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="birth-date" data-i18n="form.birthDate">Date of birth</label>
+          <input id="birth-date" name="birth_date" type="date" autocomplete="bday" required>
+          <p class="hint" data-i18n="form.birthHint">You must be 18 or older to invest or raise money.</p>
+          <p class="field-error" id="birth-date-error"></p>
+        </div>
+
+        <div class="form-row">
+          <div class="field">
+            <label for="password" data-i18n="form.password">Password</label>
+            <input id="password" name="password" type="password" autocomplete="new-password" required>
+            <p class="hint" data-i18n="form.passwordHint">At least 8 characters.</p>
+            <p class="field-error" id="password-error"></p>
+          </div>
+          <div class="field">
+            <label for="password-repeat" data-i18n="form.passwordRepeat">Repeat password</label>
+            <input id="password-repeat" name="password_repeat" type="password" autocomplete="new-password" required>
+            <p class="field-error" id="password-repeat-error"></p>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="check"><input type="checkbox" id="terms" name="terms"> <span data-i18n="register.terms">I understand ORTAQ is a student demo and no real investments are made.</span></label>
+          <p class="field-error" id="terms-error"></p>
+        </div>
+
+        <button class="btn btn-primary" type="submit" id="register-btn" data-i18n="register.submit">Create account</button>
+        </div>
+      </form>
+      <p class="auth-switch"><span data-i18n="register.haveAccount">Already have an account?</span> <a href="login.html" id="login-link" data-i18n="header.login">Log in</a></p>
+    </div>
+  </main>
+</body>
+</html>

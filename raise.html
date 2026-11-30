@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Raise capital — ORTAQ</title>
+  <meta name="description" content="Raise capital for your Kazakh small business from people who believe in it.">
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="js/translations.js" defer></script>
+  <script src="data/companies.js" defer></script>
+  <script src="js/anushervon.js" defer></script>
+  <script src="js/darkhan.js" defer></script>
+  <script src="js/sabina.js" defer></script>
+  <script src="js/assem.js" defer></script>
+</head>
+<body>
+  <main>
+    <section class="hero">
+      <div class="container hero-inner">
+        <div class="hero-text">
+          <h1 data-i18n="biz.title">Grow your business with money from people who want you to succeed.</h1>
+          <p class="hero-lead" data-i18n="biz.lead">Banks ask for collateral. On ORTAQ you offer a share of your company instead.</p>
+          <div class="actions">
+            <a class="btn btn-primary btn-lg" href="register.html?role=business" data-for="guest" data-i18n="biz.signup">Create a business account</a>
+            <a class="btn btn-primary btn-lg" href="dashboard.html" data-for="business" data-i18n="biz.toDashboard">Open my dashboard</a>
+            <a class="btn btn-outline btn-lg" href="#plan" data-i18n="biz.planCta">Plan your round</a>
+          </div>
+        </div>
+        <dl class="stats">
+          <div><dt data-i18n="biz.statFee">Fee only if you succeed</dt><dd>5%</dd></div>
+          <div><dt data-i18n="biz.statEquity">Share you can offer</dt><dd>1–49%</dd></div>
+          <div><dt data-i18n="biz.statReview">Listing review (demo)</dt><dd data-i18n="biz.statReviewValue">1 min</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="band" id="plan">
+      <div class="container split">
+        <div>
+          <h2 data-i18n="biz.planTitle">Plan your round</h2>
+          <p class="muted" data-i18n="biz.planLead">Move the numbers to see what share you give away and what you receive after the fee.</p>
+          <div class="form-grid">
+            <div class="field">
+              <label for="plan-goal" data-i18n="listing.goal">Funding goal</label>
+              <div class="input-prefix"><span aria-hidden="true">₸</span><input id="plan-goal" type="number" min="1000000" step="1000000" value="50000000"></div>
+            </div>
+            <div class="field">
+              <label for="plan-valuation" data-i18n="listing.valuation">Company valuation</label>
+              <div class="input-prefix"><span aria-hidden="true">₸</span><input id="plan-valuation" type="number" min="1000000" step="10000000" value="400000000"></div>
+            </div>
+          </div>
+        </div>
+        <div class="plan-result" aria-live="polite">
+          <div class="plan-big"><span data-i18n="biz.planShare">You offer</span><strong id="plan-share">12.5%</strong></div>
+          <div class="bar-split" aria-hidden="true"><span id="plan-bar"></span></div>
+          <dl class="pay-lines">
+            <div><dt data-i18n="biz.planKeep">You keep</dt><dd id="plan-keep">87.5%</dd></div>
+            <div><dt data-i18n="biz.planFee">ORTAQ fee (5%)</dt><dd id="plan-fee">₸2,500,000</dd></div>
+            <div class="pay-total"><dt data-i18n="biz.planReceive">You receive</dt><dd id="plan-receive">₸47,500,000</dd></div>
+          </dl>
+          <p class="field-error" id="plan-error"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="band band-soft">
+      <div class="container">
+        <h2 data-i18n="biz.compareTitle">Bank loan or ORTAQ?</h2>
+        <div class="table-wrap">
+          <table class="compare">
+            <thead><tr><th scope="col"></th><th scope="col" data-i18n="biz.colBank">Bank loan</th><th scope="col" data-i18n="biz.colOrtaq">ORTAQ round</th></tr></thead>
+            <tbody>
+              <tr><th scope="row" data-i18n="biz.rowCollateral">Collateral</th><td data-i18n="biz.bankCollateral">Property or equipment</td><td data-i18n="biz.ulesCollateral">Not needed</td></tr>
+              <tr><th scope="row" data-i18n="biz.rowMonthly">Monthly payments</th><td data-i18n="biz.bankMonthly">From the first month, with interest</td><td data-i18n="biz.ulesMonthly">None</td></tr>
+              <tr><th scope="row" data-i18n="biz.rowGive">What you give</th><td data-i18n="biz.bankGive">Interest, often 20%+ a year</td><td data-i18n="biz.ulesGive">A share of 1–49%</td></tr>
+              <tr><th scope="row" data-i18n="biz.rowFail">If the goal is not reached</th><td data-i18n="biz.bankFail">Not applicable</td><td data-i18n="biz.ulesFail">Investors get refunds, you pay nothing</td></tr>
+              <tr><th scope="row" data-i18n="biz.rowBonus">Extra value</th><td data-i18n="biz.bankBonus">—</td><td data-i18n="biz.ulesBonus">Investors become customers and promoters</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="band">
+      <div class="container">
+        <h2 data-i18n="biz.stepsTitle">How raising money works</h2>
+        <ol class="steps">
+          <li><h3 data-i18n="biz.step1">Create your listing</h3><p data-i18n="biz.step1Text">Describe the business.</p></li>
+          <li><h3 data-i18n="biz.step2">We review it</h3><p data-i18n="biz.step2Text">We check the company details.</p></li>
+          <li><h3 data-i18n="biz.step3">Investors buy shares</h3><p data-i18n="biz.step3Text">Your listing appears in the marketplace.</p></li>
+          <li><h3 data-i18n="biz.step4">You receive the money</h3><p data-i18n="biz.step4Text">When the round closes, ORTAQ transfers the funds.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="band band-soft">
+      <div class="container">
+        <div class="section-head">
+          <h2 data-i18n="biz.fundedTitle">Funded on ORTAQ</h2>
+          <p class="muted" data-i18n="biz.fundedLead">These businesses reached their goal.</p>
+        </div>
+        <div class="card-grid" id="funded">
+          <p class="loading" data-i18n="common.loading">Loading…</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="band">
+      <div class="container split">
+        <div>
+          <h2 data-i18n="biz.whoTitle">Who can raise on ORTAQ</h2>
+          <ul class="check-list">
+            <li data-i18n="biz.who1">A registered company (TOO) in Kazakhstan</li>
+            <li data-i18n="biz.who2">At least one year of sales</li>
+            <li data-i18n="biz.who3">A goal from ₸1,000,000</li>
+            <li data-i18n="biz.who4">You offer between 1% and 49%, so you keep control</li>
+          </ul>
+          <h2 class="mt" data-i18n="biz.feesTitle">Fees</h2>
+          <dl class="fee-table">
+            <div><dt data-i18n="biz.feeListing">Creating a listing</dt><dd data-i18n="biz.free">Free</dd></div>
+            <div><dt data-i18n="biz.feeSuccess">When the round succeeds</dt><dd data-i18n="biz.feeSuccessValue">5% of the money raised</dd></div>
+            <div><dt data-i18n="biz.feeFail">If the goal is not reached</dt><dd data-i18n="biz.feeFailValue">Nothing; investors get refunds</dd></div>
+          </dl>
+        </div>
+        <div>
+          <h2 data-i18n="faq.title">Questions businesses ask</h2>
+          <div class="faq">
+            <div class="faq-item">
+              <button class="faq-question" type="button" aria-expanded="false"><span data-i18n="faq.b1q">Do I lose control of my company?</span></button>
+              <div class="faq-answer"><div><p data-i18n="faq.b1a">No.</p></div></div>
+            </div>
+            <div class="faq-item">
+              <button class="faq-question" type="button" aria-expanded="false"><span data-i18n="faq.b2q">How is the valuation set?</span></button>
+              <div class="faq-answer"><div><p data-i18n="faq.b2a">You propose it.</p></div></div>
+            </div>
+            <div class="faq-item">
+              <button class="faq-question" type="button" aria-expanded="false"><span data-i18n="faq.b3q">What if I don't reach the goal?</span></button>
+              <div class="faq-answer"><div><p data-i18n="faq.b3a">Investors get their money back.</p></div></div>
+            </div>
+            <div class="faq-item">
+              <button class="faq-question" type="button" aria-expanded="false"><span data-i18n="faq.b4q">Can I have more than one listing?</span></button>
+              <div class="faq-answer"><div><p data-i18n="faq.b4a">For now, one business account has one listing.</p></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

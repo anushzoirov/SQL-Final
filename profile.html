@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My profile — ORTAQ</title>
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="js/translations.js" defer></script>
+  <script src="data/companies.js" defer></script>
+  <script src="js/anushervon.js" defer></script>
+  <script src="js/darkhan.js" defer></script>
+  <script src="js/sabina.js" defer></script>
+  <script src="js/assem.js" defer></script>
+</head>
+<body>
+  <main>
+    <div class="container form-page">
+      <header class="page-head">
+        <h1 data-i18n="profile.title">My profile</h1>
+        <p id="profile-role"></p>
+      </header>
+      <div id="profile-notice"></div>
+
+      <div class="profile-grid hidden" id="profile">
+        <!-- Personal information: investors and businesses -->
+        <form id="me-form" class="panel form-grid" novalidate>
+          <h2 data-i18n="profile.personal">Personal information</h2>
+          <div id="me-notice"></div>
+          <div class="field">
+            <label for="full-name" data-i18n="form.fullName">Full name</label>
+            <input id="full-name" name="full_name" type="text" autocomplete="name">
+            <p class="field-error" id="full-name-error"></p>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="email" data-i18n="form.email">Email</label>
+              <input id="email" type="email" readonly>
+              <p class="hint" data-i18n="profile.emailHint">Your email is your login and cannot be changed.</p>
+            </div>
+            <div class="field">
+              <label for="phone" data-i18n="form.phone">Phone</label>
+              <input id="phone" name="phone" type="tel" autocomplete="tel">
+              <p class="field-error" id="phone-error"></p>
+            </div>
+          </div>
+          <div class="field">
+            <label for="birth-date" data-i18n="form.birthDate">Date of birth</label>
+            <input id="birth-date" name="birth_date" type="date">
+            <p class="field-error" id="birth-date-error"></p>
+          </div>
+          <button class="btn btn-primary" type="submit" data-i18n="profile.save">Save changes</button>
+        </form>
+
+        <!-- Business information: only for business accounts with a listing -->
+        <form id="company-form" class="panel form-grid hidden" novalidate>
+          <h2 data-i18n="profile.business">Business information</h2>
+          <p class="hint" data-i18n="profile.businessHint">The goal, valuation and minimum cannot change after investors have bought shares.</p>
+          <div id="company-notice"></div>
+          <div class="field">
+            <label for="name" data-i18n="listing.name">Company name</label>
+            <input id="name" name="name" type="text">
+            <p class="field-error" id="name-error"></p>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="city" data-i18n="listing.city">City</label>
+              <input id="city" name="city" type="text">
+              <p class="field-error" id="city-error"></p>
+            </div>
+            <div class="field">
+              <label for="employees" data-i18n="company.employees">Employees</label>
+              <input id="employees" name="employees" type="number" min="1">
+              <p class="field-error" id="employees-error"></p>
+            </div>
+          </div>
+          <div class="field">
+            <label for="tagline" data-i18n="listing.tagline">One-line summary</label>
+            <input id="tagline" name="tagline" type="text" maxlength="80">
+            <p class="field-error" id="tagline-error"></p>
+          </div>
+          <div class="field">
+            <label for="description" data-i18n="listing.description">What the business does</label>
+            <textarea id="description" name="description"></textarea>
+            <p class="field-error" id="description-error"></p>
+          </div>
+          <div class="field">
+            <label for="use-of-funds" data-i18n="company.funds">What the money is for</label>
+            <textarea id="use-of-funds" name="use_of_funds"></textarea>
+            <p class="field-error" id="use-of-funds-error"></p>
+          </div>
+          <button class="btn btn-primary" type="submit" data-i18n="profile.save">Save changes</button>
+        </form>
+
+        <!-- Password -->
+        <form id="password-form" class="panel form-grid" novalidate>
+          <h2 data-i18n="profile.password">Change password</h2>
+          <div id="password-notice"></div>
+          <div class="form-row">
+            <div class="field">
+              <label for="current-password" data-i18n="profile.currentPassword">Current password</label>
+              <input id="current-password" type="password" autocomplete="current-password">
+              <p class="field-error" id="current-password-error"></p>
+            </div>
+            <div class="field">
+              <label for="new-password" data-i18n="profile.newPassword">New password</label>
+              <input id="new-password" type="password" autocomplete="new-password">
+              <p class="field-error" id="new-password-error"></p>
+            </div>
+          </div>
+          <button class="btn btn-outline" type="submit" data-i18n="profile.changePassword">Change password</button>
+        </form>
+
+        <button class="btn btn-outline" type="button" id="logout-btn" data-i18n="header.logout">Log out</button>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

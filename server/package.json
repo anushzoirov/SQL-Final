@@ -1,0 +1,23 @@
+{
+  "name": "ortaq-server",
+  "version": "1.0.0",
+  "description": "API and database for ORTAQ — equity marketplace for Kazakhstan's small businesses",
+  "main": "server.js",
+  "private": true,
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.js",
+    "dev": "node --watch --env-file-if-exists=.env server.js",
+    "db:setup": "node --env-file-if-exists=.env db.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.6",
+    "express": "^5.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "pdfkit": "^0.21.0",
+    "pg": "^8.23.1"
+  }
+}

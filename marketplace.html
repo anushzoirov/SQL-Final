@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Marketplace — ORTAQ</title>
+  <meta name="description" content="Kazakh small businesses raising money on ORTAQ.">
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="js/translations.js" defer></script>
+  <script src="data/companies.js" defer></script>
+  <script src="js/anushervon.js" defer></script>
+  <script src="js/darkhan.js" defer></script>
+  <script src="js/sabina.js" defer></script>
+  <script src="js/assem.js" defer></script>
+</head>
+<body>
+  <main>
+    <div class="container">
+      <header class="page-head">
+        <h1 data-i18n="market.title">Businesses raising money</h1>
+        <p data-i18n="market.lead">Every company here is a Kazakh small business. See what they do, what the money is for, and what share you get.</p>
+      </header>
+
+      <section class="market-tools" aria-label="Search and filters">
+        <div class="search">
+          <label class="visually-hidden" for="search" data-i18n="market.searchLabel">Search businesses</label>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>
+          <input id="search" type="search" autocomplete="off" placeholder="Search by name, city or what they do" data-i18n-placeholder="market.searchPlaceholder">
+        </div>
+        <div class="chips" id="industry-chips" role="group" aria-label="Industry"></div>
+      </section>
+
+      <div class="toolbar">
+        <p class="result-count" id="result-count" aria-live="polite"></p>
+        <div class="toolbar-right">
+          <label><span data-i18n="market.status">Status</span>
+            <select id="status-filter">
+              <option value="all" data-i18n="market.statusAll">All</option>
+              <option value="raising" data-i18n="status.raising">Raising</option>
+              <option value="funded" data-i18n="status.funded">Funded</option>
+            </select>
+          </label>
+          <label><span data-i18n="market.sort">Sort by</span>
+            <select id="sort">
+              <option value="recommended" data-i18n="sort.recommended">Recommended</option>
+              <option value="progress_desc" data-i18n="sort.progress">Closest to goal</option>
+              <option value="raised_desc" data-i18n="sort.raisedDesc">Most raised</option>
+              <option value="raised_asc" data-i18n="sort.raisedAsc">Least raised</option>
+              <option value="valuation_asc" data-i18n="sort.valuationAsc">Valuation: low to high</option>
+              <option value="valuation_desc" data-i18n="sort.valuationDesc">Valuation: high to low</option>
+              <option value="name_asc" data-i18n="sort.nameAsc">Name: A to Z</option>
+              <option value="name_desc" data-i18n="sort.nameDesc">Name: Z to A</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <div id="market-notice"></div>
+      <div class="card-grid" id="cards">
+        <p class="loading" data-i18n="common.loading">Loading…</p>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

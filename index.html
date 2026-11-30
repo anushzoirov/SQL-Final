@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ORTAQ — invest in Kazakhstan's small businesses</title>
+  <meta name="description" content="ORTAQ connects Kazakhstan's small and medium businesses with people who want to invest in them.">
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="js/translations.js" defer></script>
+  <script src="data/companies.js" defer></script>
+  <script src="js/anushervon.js" defer></script>
+  <script src="js/darkhan.js" defer></script>
+  <script src="js/sabina.js" defer></script>
+  <script src="js/assem.js" defer></script>
+</head>
+<body>
+  <main>
+    <section class="hero">
+      <div class="container hero-inner">
+        <div class="hero-text">
+          <h1 data-i18n="home.title">Own a share of Kazakh businesses you believe in.</h1>
+          <p class="hero-lead" data-i18n="home.lead">Invest from ₸25,000 in local companies, or raise capital from people who know your work.</p>
+          <div class="actions">
+            <a class="btn btn-primary btn-lg" href="marketplace.html" data-i18n="home.ctaInvest">Explore businesses</a>
+            <a class="btn btn-outline btn-lg" href="raise.html" data-for="guest business" data-i18n="home.ctaRaise">Raise capital</a>
+          </div>
+        </div>
+        <dl class="stats">
+          <div><dt data-i18n="home.statRaising">Companies raising now</dt><dd id="stat-raising">—</dd></div>
+          <div><dt data-i18n="home.statInvestors">Investments made</dt><dd id="stat-investors">—</dd></div>
+          <div><dt data-i18n="home.statRaised">Raised on ORTAQ</dt><dd id="stat-raised">—</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="band">
+      <div class="container">
+        <div class="section-head">
+          <h2 data-i18n="home.featuredTitle">Raising now</h2>
+          <a href="marketplace.html" data-i18n="home.seeAll">See all businesses</a>
+        </div>
+        <div class="card-grid" id="featured">
+          <p class="loading" data-i18n="common.loading">Loading…</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="band band-soft">
+      <div class="container split">
+        <div>
+          <h2 data-i18n="home.chartTitle">Where the money goes</h2>
+          <p class="muted" data-i18n="home.chartLead">Money raised on ORTAQ by industry, across all open and funded rounds.</p>
+          <div class="bar-chart" id="industry-chart"></div>
+        </div>
+        <div>
+          <h2 data-i18n="home.whyTitle">Why invest through ORTAQ</h2>
+          <div class="feature-list">
+            <div class="feature"><h3 data-i18n="home.why1">Clear terms</h3><p data-i18n="home.why1Text">Every company shows its valuation, the share on offer and the minimum ticket before you sign up.</p></div>
+            <div class="feature"><h3 data-i18n="home.why2">Money held in escrow</h3><p data-i18n="home.why2Text">Your payment waits in a separate account and goes to the business only if the round succeeds.</p></div>
+            <div class="feature"><h3 data-i18n="home.why3">A certificate for every share</h3><p data-i18n="home.why3Text">After payment you download an ownership certificate from your portfolio.</p></div>
+            <div class="feature"><h3 data-i18n="home.why4">Local businesses</h3><p data-i18n="home.why4Text">Kitchens, clinics, farms and workshops from Almaty to Aktobe, not distant startups.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="how">
+      <div class="container">
+        <h2 data-i18n="home.howTitle">How it works</h2>
+        <ol class="steps">
+          <li><h3 data-i18n="about.i1">Find a business</h3><p data-i18n="about.i1Text">Filter by industry or city and read what each company does and needs.</p></li>
+          <li><h3 data-i18n="about.i2">Choose an amount</h3><p data-i18n="about.i2Text">The calculator shows the share of the company your money buys.</p></li>
+          <li><h3 data-i18n="about.i3">Pay through the bank</h3><p data-i18n="about.i3Text">You are sent to the payment page.</p></li>
+          <li><h3 data-i18n="about.i4">Get your certificate</h3><p data-i18n="about.i4Text">After payment, download the ownership certificate.</p></li>
+        </ol>
+        <div class="share-example">
+          <div>
+            <h3 data-i18n="about.mathTitle">What "a share" means</h3>
+            <p data-i18n="about.mathText">A company says what it is worth (its valuation). Your share is your money divided by that value.</p>
+          </div>
+          <div class="example-sum">
+            <div><span data-i18n="home.exValuation">Esepshi valuation</span><strong>₸640,000,000</strong></div>
+            <div><span data-i18n="home.exYou">You invest</span><strong>₸640,000</strong></div>
+            <div class="example-total"><span data-i18n="home.exShare">Your share</span><strong>0.1%</strong></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band band-soft" data-for="guest">
+      <div class="container">
+        <h2 data-i18n="home.pathTitle">Choose your path</h2>
+        <div class="paths">
+          <article class="path">
+            <h3 data-i18n="home.pathInvestor">For investors</h3>
+            <ul>
+              <li data-i18n="home.pathInvestor1">Browse Kazakh small businesses with clear terms</li>
+              <li data-i18n="home.pathInvestor2">See the exact share your money buys</li>
+              <li data-i18n="home.pathInvestor3">Get an ownership certificate for every investment</li>
+            </ul>
+            <a class="btn btn-primary" href="register.html?role=investor" data-i18n="home.pathInvestorCta">Start investing</a>
+          </article>
+          <article class="path">
+            <h3 data-i18n="home.pathBusiness">For businesses</h3>
+            <ul>
+              <li data-i18n="home.pathBusiness1">Raise from ₸1,000,000 without collateral</li>
+              <li data-i18n="home.pathBusiness2">Offer 1–49% and keep control</li>
+              <li data-i18n="home.pathBusiness3">Follow every investor from one dashboard</li>
+            </ul>
+            <a class="btn btn-outline" href="raise.html" data-i18n="home.pathBusinessCta">How raising works</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="faq">
+      <div class="container split">
+        <div>
+          <h2 data-i18n="home.riskTitle">Investing involves risk</h2>
+          <p data-i18n="company.risksText">Small private companies can fail, and shares in them are hard to sell.</p>
+          <ul class="risk-list">
+            <li data-i18n="risk.1">You may lose some or all of the money you invest.</li>
+            <li data-i18n="risk.2">Shares in private companies are hard to sell.</li>
+            <li data-i18n="risk.4">Your share can shrink if the company raises more money later.</li>
+          </ul>
+          <p class="muted small" data-i18n="about.projectText">ORTAQ is a university project.</p>
+        </div>
+        <div>
+          <h2 data-i18n="faq.investTitle">Questions investors ask</h2>
+          <div class="faq">
+            <div class="faq-item">
+              <button class="faq-question" type="button" aria-expanded="false"><span data-i18n="faq.i1q">How do I make money?</span></button>
+              <div class="faq-answer"><div><p data-i18n="faq.i1a">When the company grows, your share is worth more.</p></div></div>
+            </div>
+            <div class="faq-item">
+              <button class="faq-question" type="button" aria-expanded="false"><span data-i18n="faq.i2q">Can I lose my money?</span></button>
+              <div class="faq-answer"><div><p data-i18n="faq.i2a">Yes.</p></div></div>
+            </div>
+            <div class="faq-item">
+              <button class="faq-question" type="button" aria-expanded="false"><span data-i18n="faq.i3q">What is the minimum amount?</span></button>
+              <div class="faq-answer"><div><p data-i18n="faq.i3a">Each company sets its own minimum.</p></div></div>
+            </div>
+            <div class="faq-item">
+              <button class="faq-question" type="button" aria-expanded="false"><span data-i18n="faq.i4q">Where does my money go?</span></button>
+              <div class="faq-answer"><div><p data-i18n="faq.i4a">To a separate escrow account.</p></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
