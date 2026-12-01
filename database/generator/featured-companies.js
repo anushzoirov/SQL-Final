@@ -1,7 +1,8 @@
 // =====================================================================
-// featured-companies.js — 12 hand-written companies.
-// The data generator puts these first (ids 1–12), so the demo always has
-// well-described companies on top, then adds 1000+ generated ones.
+// featured-companies.js — 12 hand-written companies with full texts.
+// generate.js builds their rounds from these numbers (goal, valuation,
+// amount raised, investor count), so the demo always has well-described
+// companies alongside the 1,000+ generated ones.
 // =====================================================================
 
 const FEATURED_COMPANIES = [
