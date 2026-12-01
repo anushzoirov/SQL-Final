@@ -32,9 +32,13 @@ const NAV = {
     { href: 'listing-new.html', key: 'nav.myListing' },
     { href: 'raise.html', key: 'nav.raise' },
   ],
+  admin: [
+    { href: 'admin/index.html', key: 'nav.admin' },
+    { href: 'marketplace.html', key: 'nav.explore' },
+  ],
 };
 
-// "guest", "investor" or "business"
+// "guest", "investor", "business" or "admin"
 function getRole() {
   const user = getUser();
   return user ? user.role : 'guest';
@@ -129,7 +133,7 @@ function renderAccount() {
 
   if (user) {
     // The name opens the profile page. textContent, never innerHTML for user text.
-    const name = el('a', 'account-name', user.full_name.split(' ')[0]);
+    const name = el('a', 'account-name', user.first_name);
     name.href = 'profile.html';
     name.title = t('profile.title');
     const logout = el('button', 'btn btn-outline', t('header.logout'));
@@ -309,7 +313,7 @@ document.addEventListener('DOMContentLoaded', () => {
   setupTabs();   // does nothing on pages without tabs
   setupFaq();    // does nothing on pages without FAQ items
   setupReveal();
-  updateWatchCount();
+  loadWatchlist();   // the investor's saved companies, from the database
 });
 
 // Menu and account buttons are drawn by JavaScript, so redraw them

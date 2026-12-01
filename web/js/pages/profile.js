@@ -31,19 +31,25 @@ function initProfilePage() {
     }
   }
 
+  let myCompany = null;   // kept so fields not on this form (industry, founded) are sent back unchanged
+
   function fillMe(me) {
-    byId('full-name').value = me.full_name;
+    byId('first-name').value = me.first_name;
+    byId('last-name').value = me.last_name;
+    byId('middle-name').value = me.middle_name || '';
+    byId('city-id').value = me.city_id || '';
     byId('email').value = me.email;
     byId('phone').value = me.phone;
     byId('birth-date').value = me.birth_date ? me.birth_date.slice(0, 10) : '';
-    byId('profile-role').textContent = t(me.role === 'business' ? 'profile.roleBusiness' : 'profile.roleInvestor');
+    byId('profile-role').textContent = t({ business: 'profile.roleBusiness', admin: 'profile.roleAdmin' }[me.role] || 'profile.roleInvestor');
   }
 
   function fillCompany(company) {
-    for (const key of ['name', 'city', 'employees', 'tagline', 'description']) {
+    myCompany = company;
+    for (const key of ['name', 'employees', 'tagline', 'description']) {
       byId(key).value = company[key] || '';
     }
-    byId('use-of-funds').value = company.use_of_funds;
+    byId('company-city').value = company.city_id;
   }
 
   meForm.addEventListener('submit', (event) => {
@@ -51,15 +57,19 @@ function initProfilePage() {
     clearFieldErrors(meForm);
     // The same checks as registration, before asking the server
     let ok = true;
-    if (byId('full-name').value.trim().length < 2) { setFieldError(byId('full-name'), t('form.errorNameShort')); ok = false; }
+    if (byId('first-name').value.trim().length < 2) { setFieldError(byId('first-name'), t('form.errorNameShort')); ok = false; }
+    if (byId('last-name').value.trim().length < 2) { setFieldError(byId('last-name'), t('form.errorNameShort')); ok = false; }
     if (!PHONE_PATTERN.test(cleanPhone(byId('phone').value))) { setFieldError(byId('phone'), t('form.errorPhone')); ok = false; }
     if (byId('birth-date').value === '' || ageFrom(byId('birth-date').value) < 18) { setFieldError(byId('birth-date'), t('form.errorAge')); ok = false; }
     if (!ok) return focusFirstError(meForm);
 
     save(meForm, byId('me-notice'), '/api/auth/me', {
-      full_name: byId('full-name').value.trim(),
+      first_name: byId('first-name').value.trim(),
+      last_name: byId('last-name').value.trim(),
+      middle_name: byId('middle-name').value.trim(),
       phone: cleanPhone(byId('phone').value),
       birth_date: byId('birth-date').value,
+      city_id: byId('city-id').value || null,
     }, (data) => {
       saveSession(getToken(), data.user);   // the new name appears in the header
       renderAccount();
@@ -70,11 +80,12 @@ function initProfilePage() {
     event.preventDefault();
     save(companyForm, byId('company-notice'), '/api/companies/mine', {
       name: byId('name').value.trim(),
-      city: byId('city').value.trim(),
+      industry: myCompany.industry,
+      founded_year: myCompany.founded_year,
+      city_id: byId('company-city').value,
       employees: byId('employees').value || null,
       tagline: byId('tagline').value.trim(),
       description: byId('description').value.trim(),
-      use_of_funds: byId('use-of-funds').value.trim(),
     });
   });
 
@@ -99,6 +110,7 @@ function initProfilePage() {
 
   async function load() {
     try {
+      await Promise.all([fillCitySelect(byId('city-id'), 'form.cityNone'), fillCitySelect(byId('company-city'))]);
       fillMe((await api('/api/auth/me')).user);
       if (user.role === 'business') {
         const { company } = await api('/api/dashboard');

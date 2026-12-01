@@ -43,6 +43,15 @@
           <span id="share-text"></span>
         </div>
 
+        <fieldset class="field">
+          <legend data-i18n="invest.method">How you will pay</legend>
+          <div class="method-picker">
+            <label class="check"><input type="radio" name="method" value="kaspi" checked> <span>Kaspi.kz</span></label>
+            <label class="check"><input type="radio" name="method" value="card"> <span data-i18n="invest.methodCard">Bank card</span></label>
+            <label class="check"><input type="radio" name="method" value="bank_transfer"> <span data-i18n="invest.methodTransfer">Bank transfer</span></label>
+          </div>
+        </fieldset>
+
         <div class="field">
           <label class="check"><input type="checkbox" id="risk" name="risk"> <span data-i18n="invest.risk">I understand that small businesses can fail and I could lose the money I invest.</span></label>
           <p class="field-error" id="risk-error"></p>

@@ -5,20 +5,33 @@
 // =====================================================================
 
 // =====================================================================
-// 4. Company cards (used by the marketplace, watchlist and dashboard)
+// Company cards (marketplace, watchlist, home page, company page)
+// A "company" here is a row of the company_cards view: the company plus
+// its latest public round (goal, raised, investor_count, progress_pct, …).
 // =====================================================================
 
 const INDUSTRIES = ['food', 'tech', 'health', 'education', 'energy', 'agriculture',
   'retail', 'tourism', 'logistics', 'construction'];
 
-// Percentage of the funding goal that has been raised (0–100)
+// Each industry has its own monogram colour (classes in styles.css)
+const INDUSTRY_COVERS = {
+  food: 'wheat', agriculture: 'moss', tech: 'slate', energy: 'sage', health: 'plum',
+  education: 'slate', retail: 'clay', tourism: 'sage', logistics: 'clay', construction: 'wheat',
+};
+
+// Percentage of the funding goal that has been raised (0–100), calculated by the database
 function progressOf(company) {
-  return Math.min(100, Math.round((company.raised / company.funding_goal) * 100));
+  return Math.min(100, Math.round(company.progress_pct));
 }
 
 // Equity the company offers in this round, in percent
 function equityOffered(company) {
   return (company.funding_goal / company.valuation) * 100;
+}
+
+// The city name in the chosen language
+function cityName(company) {
+  return getLanguage() === 'ru' && company.city_ru ? company.city_ru : company.city;
 }
 
 // Whole days until the round closes (0 on the last day, negative after it)
@@ -53,7 +66,7 @@ function createStatus(status) {
 }
 
 function createMonogram(company) {
-  const mono = el('span', `monogram cover-${company.cover}`, company.name.charAt(0));
+  const mono = el('span', `monogram cover-${INDUSTRY_COVERS[company.industry] || 'wheat'}`, company.name.charAt(0));
   mono.setAttribute('aria-hidden', 'true');
   return mono;
 }
@@ -92,7 +105,7 @@ function renderCompanyCard(company, onWatchChange) {
   const link = el('a', '', company.name);
   link.href = `company.html?id=${company.id}`;
   title.append(link);
-  titleBox.append(title, el('p', 'card-meta', `${t(`industry.${company.industry}`)} · ${company.city}`));
+  titleBox.append(title, el('p', 'card-meta', `${t(`industry.${company.industry}`)} · ${cityName(company)}`));
   top.append(createMonogram(company), titleBox);
 
   // Money raised and progress
@@ -110,7 +123,7 @@ function renderCompanyCard(company, onWatchChange) {
 
   // Bottom line: days left (or status) and number of investors
   const foot = el('div', 'card-foot');
-  foot.append(createDeadline(company), el('span', '', t('card.investors').replace('{n}', company.investors)));
+  foot.append(createDeadline(company), el('span', '', t('card.investors').replace('{n}', company.investor_count)));
 
   card.append(
     top,
@@ -124,10 +137,33 @@ function renderCompanyCard(company, onWatchChange) {
   return card;
 }
 
-// Loads every listed company from the server.
-async function loadCompanies() {
-  const data = await api('/api/companies');
-  return data.companies;
+// Loads companies from the server. The database does the filtering,
+// sorting and paging; params e.g. { status: 'raising', sort: 'progress_desc', limit: 3 }.
+// Returns { companies, total }.
+async function loadCompanies(params = {}) {
+  const query = new URLSearchParams(Object.entries(params).filter(([, v]) => v !== '' && v !== undefined && v !== null));
+  return api(`/api/companies?${query}`);
+}
+
+// Lookup lists (industries, cities, …) from the database, loaded once per page
+let lookupsPromise = null;
+function loadLookups() {
+  if (!lookupsPromise) lookupsPromise = api('/api/lookups');
+  return lookupsPromise;
+}
+
+// Fills a <select> with the cities (keeps the current choice)
+async function fillCitySelect(select, placeholderKey = 'listing.choose') {
+  const { cities } = await loadLookups();
+  const current = select.value;
+  const placeholder = el('option', '', t(placeholderKey));
+  placeholder.value = '';
+  select.replaceChildren(placeholder, ...cities.map((city) => {
+    const option = el('option', '', getLanguage() === 'ru' ? city.name_ru : city.name_en);
+    option.value = city.id;
+    return option;
+  }));
+  select.value = current;
 }
 
 // ---------------------------------------------------------------------
@@ -145,30 +181,31 @@ function canWatch() {
 
 // ---------------------------------------------------------------------
 // Watchlist · storage
-// Each investor has their own list: an array of company ids, saved as
-// text in localStorage under "ortaq-watchlist-<user id>", e.g. "[3,8]".
+// Saved companies live in the database (watchlist table). The ids are
+// loaded once when the page opens and kept in a Set for quick checks.
 // ---------------------------------------------------------------------
-function watchKey() {
-  const user = getUser();
-  return user ? `${WATCH_KEY}-${user.id}` : null;
-}
+let watchedIds = new Set();
 
-function getWatchlist() {
-  const key = watchKey();
-  const saved = key ? localStorage.getItem(key) : null;
-  return saved ? JSON.parse(saved) : [];
+async function loadWatchlist() {
+  if (getRole() !== 'investor') return;
+  try {
+    watchedIds = new Set((await api('/api/watchlist')).ids);
+  } catch {
+    watchedIds = new Set();
+  }
+  updateWatchCount();
+  document.dispatchEvent(new Event('watchlistchange'));
 }
 
 function isWatched(id) {
-  return getWatchlist().includes(id);
+  return watchedIds.has(id);
 }
 
 // Adds the company if it is not saved yet, removes it if it is. Returns the new state.
-function toggleWatch(id) {
-  let list = getWatchlist();
-  const watched = list.includes(id);
-  list = watched ? list.filter((savedId) => savedId !== id) : [...list, id];
-  localStorage.setItem(watchKey(), JSON.stringify(list));
+async function toggleWatch(id) {
+  const watched = isWatched(id);
+  await api(`/api/watchlist/${id}`, { method: watched ? 'DELETE' : 'PUT' });
+  if (watched) watchedIds.delete(id); else watchedIds.add(id);
   updateWatchCount();
   return !watched;
 }
@@ -176,9 +213,8 @@ function toggleWatch(id) {
 // The small number on the ♡ icon in the header
 function updateWatchCount() {
   const badge = document.getElementById('watch-count');
-  const count = getWatchlist().length;
-  badge.textContent = count;
-  badge.classList.toggle('hidden', count === 0);
+  badge.textContent = watchedIds.size;
+  badge.classList.toggle('hidden', watchedIds.size === 0);
 }
 
 
@@ -199,12 +235,18 @@ function createSaveButton(company, onChange) {
     button.setAttribute('aria-label', `${t(saved ? 'card.unsave' : 'card.save')}: ${company.name}`);
   }
 
-  button.addEventListener('click', () => {
+  button.addEventListener('click', async () => {
     if (!canWatch()) return;
-    toggleWatch(company.id);
+    button.disabled = true;
+    try {
+      await toggleWatch(company.id);
+    } finally {
+      button.disabled = false;
+    }
     refresh();
     if (onChange) onChange();
   });
+  document.addEventListener('watchlistchange', refresh);
   refresh();
   return button;
 }
@@ -221,11 +263,13 @@ function equityShare(amount, valuation) {
   return (amount / valuation) * 100;
 }
 
-// Checks the amount against the company's rules. Returns an error message or "".
+// Checks the amount against the round's rules (the database checks them
+// again in trigger T1). The last investor may take exactly what is left,
+// even if it is below the minimum. Returns an error message or "".
 function checkAmount(amount, company) {
   const left = company.funding_goal - company.raised;
   if (!amount) return '';
-  if (amount < company.min_investment) return t('calc.tooLow').replace('{min}', moneyFull(company.min_investment));
+  if (amount < company.min_investment && amount !== left) return t('calc.tooLow').replace('{min}', moneyFull(company.min_investment));
   if (amount > left) return t('calc.tooHigh').replace('{left}', moneyFull(left));
   return '';
 }

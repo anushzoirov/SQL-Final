@@ -30,10 +30,22 @@
         <form id="me-form" class="panel form-grid" novalidate>
           <h2 data-i18n="profile.personal">Personal information</h2>
           <div id="me-notice"></div>
+          <div class="form-row">
+            <div class="field">
+              <label for="first-name" data-i18n="form.firstName">First name</label>
+              <input id="first-name" name="first_name" type="text" autocomplete="given-name">
+              <p class="field-error" id="first-name-error"></p>
+            </div>
+            <div class="field">
+              <label for="last-name" data-i18n="form.lastName">Last name</label>
+              <input id="last-name" name="last_name" type="text" autocomplete="family-name">
+              <p class="field-error" id="last-name-error"></p>
+            </div>
+          </div>
           <div class="field">
-            <label for="full-name" data-i18n="form.fullName">Full name</label>
-            <input id="full-name" name="full_name" type="text" autocomplete="name">
-            <p class="field-error" id="full-name-error"></p>
+            <label for="middle-name" data-i18n="form.middleName">Patronymic (optional)</label>
+            <input id="middle-name" name="middle_name" type="text" autocomplete="additional-name">
+            <p class="field-error" id="middle-name-error"></p>
           </div>
           <div class="form-row">
             <div class="field">
@@ -47,10 +59,17 @@
               <p class="field-error" id="phone-error"></p>
             </div>
           </div>
-          <div class="field">
-            <label for="birth-date" data-i18n="form.birthDate">Date of birth</label>
-            <input id="birth-date" name="birth_date" type="date">
-            <p class="field-error" id="birth-date-error"></p>
+          <div class="form-row">
+            <div class="field">
+              <label for="birth-date" data-i18n="form.birthDate">Date of birth</label>
+              <input id="birth-date" name="birth_date" type="date">
+              <p class="field-error" id="birth-date-error"></p>
+            </div>
+            <div class="field">
+              <label for="city-id" data-i18n="form.city">City</label>
+              <select id="city-id" name="city_id"></select>
+              <p class="field-error" id="city-id-error"></p>
+            </div>
           </div>
           <button class="btn btn-primary" type="submit" data-i18n="profile.save">Save changes</button>
         </form>
@@ -67,9 +86,9 @@
           </div>
           <div class="form-row">
             <div class="field">
-              <label for="city" data-i18n="listing.city">City</label>
-              <input id="city" name="city" type="text">
-              <p class="field-error" id="city-error"></p>
+              <label for="company-city" data-i18n="listing.city">City</label>
+              <select id="company-city" name="company_city"></select>
+              <p class="field-error" id="company-city-error"></p>
             </div>
             <div class="field">
               <label for="employees" data-i18n="company.employees">Employees</label>
@@ -86,11 +105,6 @@
             <label for="description" data-i18n="listing.description">What the business does</label>
             <textarea id="description" name="description"></textarea>
             <p class="field-error" id="description-error"></p>
-          </div>
-          <div class="field">
-            <label for="use-of-funds" data-i18n="company.funds">What the money is for</label>
-            <textarea id="use-of-funds" name="use_of_funds"></textarea>
-            <p class="field-error" id="use-of-funds-error"></p>
           </div>
           <button class="btn btn-primary" type="submit" data-i18n="profile.save">Save changes</button>
         </form>

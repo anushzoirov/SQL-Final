@@ -43,7 +43,7 @@
   --header-h: 64px;
 }
 
-/* R2 · Dark theme: the same idea at night */
+/* Dark theme: the same idea at night */
 body.dark {
   --bg: #0A1411;
   --surface: #0F1D19;
@@ -199,7 +199,7 @@ main { min-height: calc(100vh - var(--header-h) - 200px); padding-bottom: 48px; 
 .account .btn { min-height: 36px; padding: 0 14px; font-size: 0.9rem; }
 .burger { display: none; }
 
-/* R1 · On phones the menu hides behind the burger button */
+/* On phones the menu hides behind the burger button */
 @media (max-width: 860px) {
   .burger { display: inline-flex; }
   .main-nav {
@@ -386,6 +386,7 @@ main { min-height: calc(100vh - var(--header-h) - 200px); padding-bottom: 48px; 
 .status-raising { color: var(--raising); }
 .status-under_review { color: var(--review); }
 .status-funded, .status-closed { color: var(--funded); }
+.status-rejected { color: var(--danger, #b42318); }
 .days { font-weight: 600; font-size: 0.85rem; color: var(--brand); }
 
 .cover-wheat { background: var(--wheat-bg); color: var(--wheat-fg); }
@@ -647,3 +648,10 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .account-name { color: var(--text); }
 .account-name:hover { color: var(--brand); text-decoration: none; }
 #logout-btn { justify-self: start; }
+
+/* Payment method choice on the invest page */
+.method-picker { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 8px; }
+.load-more { display: flex; justify-content: center; margin: 28px 0 8px; }
+
+/* Space above each section of the business dashboard */
+#dashboard > section > h2 { margin-top: 36px; }

@@ -44,7 +44,7 @@ function initLoginPage() {
         body: { email: emailInput.value.trim(), password: passwordInput.value },
       });
       saveSession(data.token, data.user);
-      const home = data.user.role === 'business' ? 'dashboard.html' : 'marketplace.html';
+      const home = { business: 'dashboard.html', admin: 'admin/index.html' }[data.user.role] || 'marketplace.html';
       location.href = nextPage(home);
     } catch (err) {
       showNotice(notice, err.message, 'error');

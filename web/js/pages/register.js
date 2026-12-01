@@ -6,7 +6,10 @@ function initRegisterPage() {
   const form = document.getElementById('register-form');
   const notice = document.getElementById('register-notice');
   const inputs = {
-    fullName: document.getElementById('full-name'),
+    firstName: document.getElementById('first-name'),
+    lastName: document.getElementById('last-name'),
+    middleName: document.getElementById('middle-name'),
+    city: document.getElementById('city-id'),
     email: document.getElementById('email'),
     phone: document.getElementById('phone'),
     birthDate: document.getElementById('birth-date'),
@@ -37,9 +40,12 @@ function initRegisterPage() {
     }
     document.getElementById('role-error').textContent = '';
     showStep(2);
-    inputs.fullName.focus();
+    inputs.firstName.focus();
   });
   document.getElementById('role-back').addEventListener('click', () => showStep(1));
+
+  fillCitySelect(inputs.city, 'form.cityNone');
+  document.addEventListener('languagechange', () => fillCitySelect(inputs.city, 'form.cityNone'));
 
   // Coming from "Start investing" (register.html?role=investor): skip step 1
   const roleFromLink = getParam('role');
@@ -55,8 +61,11 @@ function initRegisterPage() {
     const fail = (input, key) => { setFieldError(input, t(key)); ok = false; };
 
     // Required fields: spaces only count as empty, so trim() first
-    if (inputs.fullName.value.trim() === '') fail(inputs.fullName, 'form.errorNameEmpty');
-    else if (inputs.fullName.value.trim().length < 2) fail(inputs.fullName, 'form.errorNameShort');
+    for (const input of [inputs.firstName, inputs.lastName]) {
+      if (input.value.trim() === '') fail(input, 'form.errorNameEmpty');
+      else if (input.value.trim().length < 2) fail(input, 'form.errorNameShort');
+    }
+    if (inputs.middleName.value.trim().length === 1) fail(inputs.middleName, 'form.errorNameShort');
 
     if (inputs.email.value.trim() === '') fail(inputs.email, 'form.errorEmailEmpty');
     else if (!EMAIL_PATTERN.test(inputs.email.value.trim())) fail(inputs.email, 'form.errorEmail');
@@ -95,7 +104,10 @@ function initRegisterPage() {
         method: 'POST',
         body: {
           role,
-          full_name: inputs.fullName.value.trim(),
+          first_name: inputs.firstName.value.trim(),
+          last_name: inputs.lastName.value.trim(),
+          middle_name: inputs.middleName.value.trim(),
+          city_id: inputs.city.value || null,
           email: inputs.email.value.trim(),
           phone: cleanPhone(inputs.phone.value),
           birth_date: inputs.birthDate.value,

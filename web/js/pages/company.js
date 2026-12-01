@@ -4,11 +4,14 @@
 
 function initCompanyPage() {
   let company = null;
+  let rounds = [];     // all public rounds of the company (funding history)
   const byId = (id) => document.getElementById(id);
 
   async function loadCompany(id) {
     try {
-      return (await api(`/api/companies/${id}`)).company;
+      const data = await api(`/api/companies/${id}`);
+      rounds = data.rounds;
+      return data.company;
     } catch (err) {
       if (err.status === 404) return null;
       throw err;
@@ -23,11 +26,11 @@ function initCompanyPage() {
     document.title = `${company.name} — ORTAQ`;
 
     const mono = byId('c-monogram');
-    mono.className = `monogram cover-${company.cover}`;
+    mono.className = `monogram cover-${INDUSTRY_COVERS[company.industry] || 'wheat'}`;
     mono.textContent = company.name.charAt(0);
 
     byId('c-name').textContent = company.name;
-    byId('c-meta').textContent = `${t(`industry.${company.industry}`)} · ${company.city}`;
+    byId('c-meta').textContent = `${t(`industry.${company.industry}`)} · ${cityName(company)}`;
     byId('c-tagline').textContent = company.tagline;
     byId('c-description').textContent = company.description;
     byId('c-funds').textContent = company.use_of_funds;
@@ -38,7 +41,8 @@ function initCompanyPage() {
     byId('c-equity').textContent = percent(equityOffered(company));
     byId('c-min').textContent = moneyFull(company.min_investment);
     byId('c-stage').textContent = t(`stage.${company.stage}`);
-    byId('c-founded').textContent = company.founded || '—';
+    byId('c-founded').textContent = company.founded_year || '—';
+    byId('c-round').textContent = t('company.roundNumber').replace('{n}', company.round_number);
     byId('c-employees').textContent = company.employees || '—';
 
     byId('c-status').replaceChildren(createStatus(company.status));
@@ -48,7 +52,7 @@ function initCompanyPage() {
     byId('c-bar').replaceChildren(createShareBar(company));
     byId('c-progress').textContent = t('company.progress')
       .replace('{pct}', progressOf(company))
-      .replace('{n}', company.investors);
+      .replace('{n}', company.investor_count);
 
     const investBtn = byId('invest-btn');
     // Businesses cannot invest or save companies
@@ -60,6 +64,37 @@ function initCompanyPage() {
       investBtn.classList.add('hidden');
     }
     refreshWatchButton();
+    renderRounds();
+  }
+
+  // Funding history: every public round of this company
+  function renderRounds() {
+    const head = document.createElement('tr');
+    for (const [key, cls] of [['company.round', ''], ['company.stage', ''], ['company.goalLabel', 'num'], ['dash.raised', 'num'], ['market.status', ''], ['company.closes', '']]) {
+      const th = el('th', cls, t(key));
+      th.scope = 'col';
+      head.append(th);
+    }
+    const body = document.createElement('tbody');
+    for (const r of rounds) {
+      const row = document.createElement('tr');
+      const status = document.createElement('td');
+      status.append(createStatus(r.status));
+      row.append(
+        el('td', '', t('company.roundNumber').replace('{n}', r.round_number)),
+        el('td', '', t(`stage.${r.stage}`)),
+        el('td', 'num', moneyShort(r.funding_goal)),
+        el('td', 'num', `${moneyShort(r.raised)} · ${Math.round(r.progress_pct)}%`),
+        status,
+        el('td', '', formatDate(r.closes_at)),
+      );
+      body.append(row);
+    }
+    const thead = document.createElement('thead');
+    thead.append(head);
+    const table = document.createElement('table');
+    table.append(thead, body);
+    byId('c-rounds').replaceChildren(table);
   }
 
   async function load() {
@@ -75,11 +110,12 @@ function initCompanyPage() {
     fillPage();
     byId('company').classList.remove('hidden');
 
-    byId('watch-btn').addEventListener('click', () => {
+    byId('watch-btn').addEventListener('click', async () => {
       if (!canWatch()) return;   // guests are sent to log in
-      toggleWatch(company.id);
+      await toggleWatch(company.id);
       refreshWatchButton();
     });
+    document.addEventListener('watchlistchange', refreshWatchButton);
     showSimilar();
 
     const amountInput = byId('calc-amount');
@@ -93,14 +129,10 @@ function initCompanyPage() {
     }, company);
   }
 
-  // Three other companies: same industry first, then the closest to their goal
+  // Three other raising companies in the same industry, closest to their goal first
   async function showSimilar() {
-    const companies = await loadCompanies();
-    const others = companies
-      .filter((c) => c.id !== company.id && c.status === 'raising')
-      .sort((a, b) => Number(b.industry === company.industry) - Number(a.industry === company.industry) ||
-        progressOf(b) - progressOf(a))
-      .slice(0, 3);
+    const { companies } = await loadCompanies({ industry: company.industry, status: 'raising', sort: 'progress_desc', limit: 4 });
+    const others = companies.filter((c) => c.id !== company.id).slice(0, 3);
     byId('similar').replaceChildren(...others.map((c) => renderCompanyCard(c)));
   }
 

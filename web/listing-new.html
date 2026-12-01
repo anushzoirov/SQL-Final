@@ -27,30 +27,54 @@
       <div id="listing-notice"></div>
 
       <form id="listing-form" class="form-grid hidden" novalidate>
-        <h2 data-i18n="listing.company">The company</h2>
-        <div class="field">
-          <label for="name" data-i18n="listing.name">Company name</label>
-          <input id="name" name="name" type="text" required>
-          <p class="field-error" id="name-error"></p>
+        <!-- The company: only when the business has no company yet -->
+        <div class="form-grid" id="company-section">
+          <h2 data-i18n="listing.company">The company</h2>
+          <div class="field">
+            <label for="name" data-i18n="listing.name">Company name</label>
+            <input id="name" name="name" type="text" required>
+            <p class="field-error" id="name-error"></p>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="industry" data-i18n="listing.industry">Industry</label>
+              <select id="industry" name="industry" required></select>
+              <p class="field-error" id="industry-error"></p>
+            </div>
+            <div class="field">
+              <label for="city-id" data-i18n="listing.city">City</label>
+              <select id="city-id" name="city_id" required></select>
+              <p class="field-error" id="city-id-error"></p>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="founded-year" data-i18n="company.founded">Founded</label>
+              <input id="founded-year" name="founded_year" type="number" inputmode="numeric" min="1990" placeholder="2020">
+              <p class="field-error" id="founded-year-error"></p>
+            </div>
+            <div class="field">
+              <label for="employees" data-i18n="company.employees">Employees</label>
+              <input id="employees" name="employees" type="number" inputmode="numeric" min="1" placeholder="12">
+              <p class="field-error" id="employees-error"></p>
+            </div>
+          </div>
+          <div class="field">
+            <label for="tagline" data-i18n="listing.tagline">One-line summary</label>
+            <input id="tagline" name="tagline" type="text" maxlength="80" required>
+            <p class="hint" id="tagline-count"></p>
+            <p class="field-error" id="tagline-error"></p>
+          </div>
+          <div class="field">
+            <label for="description" data-i18n="listing.description">What the business does</label>
+            <textarea id="description" name="description" required></textarea>
+            <p class="hint" data-i18n="listing.descriptionHint">Customers, sales, what makes you different. At least 50 characters.</p>
+            <p class="field-error" id="description-error"></p>
+          </div>
         </div>
+
+        <h2 data-i18n="listing.round">The funding round</h2>
         <div class="form-row">
-          <div class="field">
-            <label for="industry" data-i18n="listing.industry">Industry</label>
-            <select id="industry" name="industry" required></select>
-            <p class="field-error" id="industry-error"></p>
-          </div>
-          <div class="field">
-            <label for="city" data-i18n="listing.city">City</label>
-            <input id="city" name="city" type="text" list="cities" required>
-            <datalist id="cities">
-              <option value="Almaty"></option><option value="Astana"></option><option value="Shymkent"></option>
-              <option value="Karaganda"></option><option value="Aktobe"></option><option value="Atyrau"></option>
-              <option value="Kostanay"></option><option value="Oskemen"></option><option value="Taraz"></option>
-            </datalist>
-            <p class="field-error" id="city-error"></p>
-          </div>
-        </div>
-        <div class="form-row form-row-3">
           <div class="field">
             <label for="stage" data-i18n="company.stage">Stage</label>
             <select id="stage" name="stage" required>
@@ -62,35 +86,21 @@
             <p class="field-error" id="stage-error"></p>
           </div>
           <div class="field">
-            <label for="founded" data-i18n="company.founded">Founded</label>
-            <input id="founded" name="founded" type="number" inputmode="numeric" min="1990" placeholder="2020">
-            <p class="field-error" id="founded-error"></p>
+            <label for="duration-days" data-i18n="listing.duration">Round length</label>
+            <select id="duration-days" name="duration_days">
+              <option value="30" data-i18n="listing.days30">30 days</option>
+              <option value="45" data-i18n="listing.days45">45 days</option>
+              <option value="60" data-i18n="listing.days60" selected>60 days</option>
+              <option value="90" data-i18n="listing.days90">90 days</option>
+            </select>
+            <p class="field-error" id="duration-days-error"></p>
           </div>
-          <div class="field">
-            <label for="employees" data-i18n="company.employees">Employees</label>
-            <input id="employees" name="employees" type="number" inputmode="numeric" min="1" placeholder="12">
-            <p class="field-error" id="employees-error"></p>
-          </div>
-        </div>
-        <div class="field">
-          <label for="tagline" data-i18n="listing.tagline">One-line summary</label>
-          <input id="tagline" name="tagline" type="text" maxlength="80" required>
-          <p class="hint" id="tagline-count"></p>
-          <p class="field-error" id="tagline-error"></p>
-        </div>
-        <div class="field">
-          <label for="description" data-i18n="listing.description">What the business does</label>
-          <textarea id="description" name="description" required></textarea>
-          <p class="hint" data-i18n="listing.descriptionHint">Customers, sales, what makes you different. At least 50 characters.</p>
-          <p class="field-error" id="description-error"></p>
         </div>
         <div class="field">
           <label for="use-of-funds" data-i18n="company.funds">What the money is for</label>
           <textarea id="use-of-funds" name="use_of_funds" required></textarea>
           <p class="field-error" id="use-of-funds-error"></p>
         </div>
-
-        <h2 data-i18n="listing.round">The funding round</h2>
         <div class="form-row">
           <div class="field">
             <label for="funding-goal" data-i18n="listing.goal">Funding goal</label>

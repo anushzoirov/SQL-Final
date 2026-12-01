@@ -196,7 +196,7 @@ usedEmails.add(demoInvestor.email); usedPhones.add(demoInvestor.phone);
 investors.push(demoInvestor);
 
 // How often each investor invests: a few very active, most occasional
-for (const inv of investors) inv.activity = inv === demoInvestor ? 1 : Math.min(25, lognormal(1, 1));
+for (const inv of investors) inv.activity = inv === demoInvestor ? 1 : Math.min(6, lognormal(1, 0.75));
 
 
 // =====================================================================

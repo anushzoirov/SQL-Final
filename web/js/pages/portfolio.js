@@ -17,7 +17,8 @@ function initPortfolioPage() {
     companyCell.append(link);
 
     const statusCell = document.createElement('td');
-    statusCell.append(el('span', `status status-${inv.status === 'paid' ? 'raising' : 'under_review'}`, t(`investment.${inv.status}`)));
+    const statusClass = { paid: 'raising', pending: 'under_review', failed: 'closed' }[inv.status];
+    statusCell.append(el('span', `status status-${statusClass}`, t(`investment.${inv.status}`)));
 
     const actionCell = document.createElement('td');
     if (inv.status === 'paid') {
@@ -28,10 +29,25 @@ function initPortfolioPage() {
           .catch((err) => showNotice(notice, err.message, 'error'));
       });
       actionCell.append(download);
-    } else {
+    } else if (inv.status === 'pending') {
       const pay = el('a', '', t('portfolio.completePayment'));
-      pay.href = `payment.html?ref=${encodeURIComponent(inv.payment_ref)}`;
+      pay.href = `payment.html?ref=${encodeURIComponent(inv.pending_reference)}`;
       actionCell.append(pay);
+    } else if (inv.round_status === 'raising') {
+      // The payment failed, but the round is still open: start a new attempt
+      const retry = el('button', 'link-btn', t('portfolio.tryAgain'));
+      retry.type = 'button';
+      retry.addEventListener('click', async () => {
+        try {
+          const data = await api(`/api/investments/${inv.id}/retry`, { method: 'POST', body: {} });
+          location.href = `payment.html?ref=${encodeURIComponent(data.reference)}`;
+        } catch (err) {
+          showNotice(notice, err.message, 'error');
+        }
+      });
+      actionCell.append(retry);
+    } else {
+      actionCell.append(el('span', 'muted', '—'));
     }
 
     // How to reach the company (its owner's phone and email)

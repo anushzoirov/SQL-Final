@@ -2,16 +2,14 @@
 // pages/watchlist.js — the investor's saved companies
 // =====================================================================
 
-// ---------------------------------------------------------------------
-// Watchlist · watchlist.html shows the saved companies
-// ---------------------------------------------------------------------
+// The saved companies come from GET /api/watchlist (the watchlist table
+// joined to the company_cards view).
 function initWatchlistPage() {
   let allCompanies = [];
   const cardsBox = document.getElementById('cards');
 
   function renderWatchlist() {
-    const saved = getWatchlist();
-    const companies = allCompanies.filter((company) => saved.includes(company.id));
+    const companies = allCompanies.filter((company) => isWatched(company.id));
     cardsBox.replaceChildren();
 
     if (companies.length === 0) {
@@ -30,7 +28,7 @@ function initWatchlistPage() {
 
   async function load() {
     if (!requireUser('investor')) return;   // the watchlist needs an investor account
-    allCompanies = await loadCompanies();
+    allCompanies = (await api('/api/watchlist')).companies;
     renderWatchlist();
   }
 

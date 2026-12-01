@@ -98,6 +98,7 @@ SELECT
   c.employees,
   c.featured,
   c.created_at,
+  c.city_id,
   ci.name_en         AS city,
   ci.name_ru         AS city_ru,
   rg.name_en         AS region,

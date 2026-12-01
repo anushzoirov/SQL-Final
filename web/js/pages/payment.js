@@ -8,7 +8,7 @@
 // =====================================================================
 
 function initPaymentPage() {
-  let investment = null;
+  let investment = null;   // the payment with its investment and company
   const ref = getParam('ref');
   const notice = document.getElementById('pay-notice');
   const payBtn = document.getElementById('pay-btn');
@@ -17,7 +17,7 @@ function initPaymentPage() {
   function fillPayment() {
     document.getElementById('pay-company').textContent = investment.company_name;
     document.getElementById('pay-share').textContent = percent(investment.equity_pct, 4);
-    document.getElementById('pay-ref').textContent = investment.payment_ref;
+    document.getElementById('pay-ref').textContent = investment.reference;
     document.getElementById('pay-amount').textContent = moneyFull(investment.amount);
     payBtn.textContent = t('pay.pay').replace('{amount}', moneyFull(investment.amount));
   }
@@ -53,7 +53,7 @@ function initPaymentPage() {
     payBtn.disabled = true;
     cancelBtn.disabled = true;
     try {
-      const result = await api('/api/payments/confirm', { method: 'POST', body: { ref, success } });
+      const result = await api(`/api/payments/${encodeURIComponent(ref)}/confirm`, { method: 'POST', body: { success } });
       showDone(result.status === 'paid', result.certificate_no, result.investment_id);
     } catch (err) {
       showNotice(notice, err.message, 'error');
@@ -65,7 +65,7 @@ function initPaymentPage() {
   async function load() {
     if (!requireUser('investor')) return;
     try {
-      investment = (await api(`/api/investments/ref/${encodeURIComponent(ref)}`)).investment;
+      investment = (await api(`/api/payments/${encodeURIComponent(ref)}`)).payment;
     } catch (err) {
       showNotice(notice, err.message, 'error');
       return;

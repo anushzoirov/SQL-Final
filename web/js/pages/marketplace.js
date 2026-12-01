@@ -1,10 +1,21 @@
 // =====================================================================
-// pages/marketplace.js — all companies with search, industry filter and sorting
+// pages/marketplace.js — all companies with search, industry filter,
+// status filter and sorting.
+//
+// The database does the work: every change sends the filters to
+// GET /api/companies, which runs one query with WHERE, ORDER BY and
+// LIMIT/OFFSET on the company_cards view. "Show more" asks for the next
+// page (OFFSET grows by PAGE_SIZE).
 // =====================================================================
 
+const PAGE_SIZE = 24;
+
 function initMarketplace() {
-  let allCompanies = [];          // everything loaded from the server
   let activeIndustry = 'all';     // the industry chip that is pressed
+  let shown = [];                 // companies currently on the page
+  let total = 0;                  // how many match the filters in the database
+  let requestNo = 0;              // ignore answers to older requests
+  let searchTimer = null;
 
   const cardsBox = document.getElementById('cards');
   const searchInput = document.getElementById('search');
@@ -13,6 +24,7 @@ function initMarketplace() {
   const countText = document.getElementById('result-count');
   const noticeBox = document.getElementById('market-notice');
   const chipsBox = document.getElementById('industry-chips');
+  const moreButton = document.getElementById('load-more');
 
   // Industry filter buttons
   function renderChips() {
@@ -26,43 +38,23 @@ function initMarketplace() {
     }
   }
 
-  // Which companies match the search and filters
-  function getVisibleCompanies() {
-    const query = searchInput.value.trim().toLowerCase();
-
-    const matching = allCompanies.filter((company) => {
-      const text = `${company.name} ${company.tagline} ${company.city} ${t(`industry.${company.industry}`)}`.toLowerCase();
-      const matchesSearch = query === '' || text.includes(query);
-      const matchesIndustry = activeIndustry === 'all' || company.industry === activeIndustry;
-      const matchesStatus = statusSelect.value === 'all' || company.status === statusSelect.value;
-      return matchesSearch && matchesIndustry && matchesStatus;
-    });
-
-    return sortCompanies(matching, sortSelect.value);
-  }
-
-  // Sort: returns a sorted copy of the list
-  function sortCompanies(list, sortBy) {
-    const sorted = [...list];   // copy, so the original order is kept
-    const byNumber = (getValue, direction) => (a, b) => (getValue(a) - getValue(b)) * direction;
-
-    if (sortBy === 'raised_desc') sorted.sort(byNumber((c) => c.raised, -1));
-    if (sortBy === 'raised_asc') sorted.sort(byNumber((c) => c.raised, 1));
-    if (sortBy === 'valuation_asc') sorted.sort(byNumber((c) => c.valuation, 1));
-    if (sortBy === 'valuation_desc') sorted.sort(byNumber((c) => c.valuation, -1));
-    if (sortBy === 'progress_desc') sorted.sort(byNumber((c) => c.raised / c.funding_goal, -1));
-    if (sortBy === 'name_asc') sorted.sort((a, b) => a.name.localeCompare(b.name));
-    if (sortBy === 'name_desc') sorted.sort((a, b) => b.name.localeCompare(a.name));
-    if (sortBy === 'recommended') sorted.sort((a, b) => Number(b.featured) - Number(a.featured));
-    return sorted;
+  // The filters as query parameters for the server
+  function filters(offset) {
+    return {
+      q: searchInput.value.trim(),
+      industry: activeIndustry === 'all' ? '' : activeIndustry,
+      status: statusSelect.value === 'all' ? '' : statusSelect.value,
+      sort: sortSelect.value,
+      limit: PAGE_SIZE,
+      offset,
+    };
   }
 
   function renderCards() {
-    const companies = getVisibleCompanies();
     cardsBox.replaceChildren();
-    countText.textContent = t('market.count').replace('{n}', companies.length);
+    countText.textContent = t('market.count').replace('{n}', total.toLocaleString(locale()));
 
-    if (companies.length === 0) {
+    if (shown.length === 0) {
       const empty = el('div', 'empty');
       empty.append(el('p', '', t('market.empty')));
       const reset = el('button', 'btn btn-outline', t('market.reset'));
@@ -70,11 +62,28 @@ function initMarketplace() {
       reset.addEventListener('click', resetFilters);
       empty.append(reset);
       cardsBox.append(empty);
-      return;
+    } else {
+      cardsBox.append(...shown.map((company) => renderCompanyCard(company)));
     }
+    moreButton.classList.toggle('hidden', shown.length >= total);
+  }
 
-    for (const company of companies) {
-      cardsBox.append(renderCompanyCard(company));
+  // First page (after any filter change) or the next page ("Show more")
+  async function load(append = false) {
+    const myRequest = ++requestNo;
+    showNotice(noticeBox, '');
+    moreButton.disabled = true;
+    try {
+      const data = await loadCompanies(filters(append ? shown.length : 0));
+      if (myRequest !== requestNo) return;   // a newer request already started
+      shown = append ? [...shown, ...data.companies] : data.companies;
+      total = data.total;
+      renderCards();
+    } catch (err) {
+      cardsBox.replaceChildren();
+      showNotice(noticeBox, err.message || t('market.loadError'), 'error');
+    } finally {
+      moreButton.disabled = false;
     }
   }
 
@@ -84,37 +93,30 @@ function initMarketplace() {
     sortSelect.value = 'recommended';
     activeIndustry = 'all';
     renderChips();
-    renderCards();
-  }
-
-  async function load() {
-    renderChips();
-    try {
-      allCompanies = await loadCompanies();
-      renderCards();
-    } catch {
-      cardsBox.replaceChildren();
-      showNotice(noticeBox, t('market.loadError'), 'error');
-    }
+    load();
   }
 
   chipsBox.addEventListener('click', (event) => {
     const chip = event.target.closest('.chip');
     if (!chip) return;
     activeIndustry = chip.dataset.industry;
-    chipsBox.querySelectorAll('.chip').forEach((c) => {
-      c.setAttribute('aria-pressed', String(c === chip));
-    });
-    renderCards();
+    chipsBox.querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+    load();
   });
-  searchInput.addEventListener('input', renderCards);
-  statusSelect.addEventListener('change', renderCards);
-  sortSelect.addEventListener('change', renderCards);
+  // Wait until typing pauses, so we do not query the database on every key
+  searchInput.addEventListener('input', () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => load(), 300);
+  });
+  statusSelect.addEventListener('change', () => load());
+  sortSelect.addEventListener('change', () => load());
+  moreButton.addEventListener('click', () => load(true));
   document.addEventListener('languagechange', () => {
     renderChips();
-    if (allCompanies.length > 0) renderCards();
+    if (shown.length > 0) renderCards();
   });
 
+  renderChips();
   load();
 }
 

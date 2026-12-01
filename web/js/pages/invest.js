@@ -45,9 +45,13 @@ function initInvestPage() {
     try {
       const data = await api('/api/investments', {
         method: 'POST',
-        body: { company_id: company.id, amount: Number(amountInput.value) },
+        body: {
+          round_id: company.round_id,
+          amount: Number(amountInput.value),
+          method: form.querySelector('input[name="method"]:checked').value,
+        },
       });
-      location.href = `payment.html?ref=${encodeURIComponent(data.investment.payment_ref)}`;
+      location.href = `payment.html?ref=${encodeURIComponent(data.reference)}`;
     } catch (err) {
       showNotice(notice, err.message, 'error');
       button.disabled = false;

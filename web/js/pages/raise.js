@@ -24,8 +24,7 @@ function initRaisePage() {
   }
 
   async function showFunded() {
-    const companies = await loadCompanies();
-    const funded = companies.filter((c) => c.status === 'funded').slice(0, 3);
+    const { companies: funded } = await loadCompanies({ status: 'funded', sort: 'raised_desc', limit: 3 });
     document.getElementById('funded').replaceChildren(...funded.map((c) => renderCompanyCard(c)));
   }
 
