@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard — ORTAQ</title>
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="js/i18n.js" defer></script>
+  <script src="js/api.js" defer></script>
+  <script src="js/helpers.js" defer></script>
+  <script src="js/components.js" defer></script>
+  <script src="js/layout.js" defer></script>
+  <script src="js/pages/dashboard.js" defer></script>
+</head>
+<body>
+  <main>
+    <div class="container">
+      <header class="page-head">
+        <h1 id="dash-title" data-i18n="nav.dashboard">Dashboard</h1>
+        <p id="dash-status"></p>
+      </header>
+      <div id="dash-notice"></div>
+      <div id="dashboard">
+        <p class="loading" data-i18n="common.loading">Loading…</p>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

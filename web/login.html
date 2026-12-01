@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Log in — ORTAQ</title>
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="js/i18n.js" defer></script>
+  <script src="js/api.js" defer></script>
+  <script src="js/helpers.js" defer></script>
+  <script src="js/components.js" defer></script>
+  <script src="js/layout.js" defer></script>
+  <script src="js/pages/login.js" defer></script>
+</head>
+<body>
+  <main>
+    <div class="container auth-box">
+      <h1 data-i18n="login.title">Log in</h1>
+      <div id="login-notice"></div>
+      <form id="login-form" class="panel form-grid" novalidate>
+        <div class="field">
+          <label for="email" data-i18n="form.email">Email</label>
+          <input id="email" name="email" type="email" autocomplete="email" required>
+          <p class="field-error" id="email-error"></p>
+        </div>
+        <div class="field">
+          <label for="password" data-i18n="form.password">Password</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" required>
+          <p class="field-error" id="password-error"></p>
+        </div>
+        <button class="btn btn-primary btn-block" type="submit" id="login-btn" data-i18n="login.submit">Log in</button>
+      </form>
+      <p class="auth-switch"><span data-i18n="login.noAccount">No account yet?</span> <a href="register.html" id="register-link" data-i18n="login.register">Create one</a></p>
+      <p class="notice" data-i18n="login.demo">Demo accounts (password demo12345): investor@ortaq.demo and business@ortaq.demo</p>
+    </div>
+  </main>
+</body>
+</html>

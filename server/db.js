@@ -44,7 +44,7 @@ const DEMO_PASSWORD = 'demo12345';
 
 async function setup() {
   const schema = fs.readFileSync(path.join(__dirname, 'schema.sql'), 'utf8');
-  const companies = require('../data/companies.js');   // same list the browser uses
+  const companies = require('../database/generator/featured-companies.js');
   const hash = await bcrypt.hash(DEMO_PASSWORD, 10);
 
   const client = await pool.connect();
@@ -85,8 +85,8 @@ async function setup() {
 
     // Two paid investments so the demo investor's portfolio is not empty
     const demoInvestments = [
-      { company: 3, amount: 250000, ref: 'UL-100001', cert: 'ULS-2026-000001' },
-      { company: 8, amount: 500000, ref: 'UL-100002', cert: 'ULS-2026-000002' },
+      { company: 3, amount: 250000, ref: 'PAY-100001', cert: 'ORT-2026-000001' },
+      { company: 8, amount: 500000, ref: 'PAY-100002', cert: 'ORT-2026-000002' },
     ];
     for (const inv of demoInvestments) {
       const c = companyIds[inv.company];

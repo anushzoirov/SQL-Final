@@ -19,24 +19,20 @@ funding round, investors buy a share (equity %), pay (simulated), and get a PDF 
 Two roles: `investor` and `business`. Fictional Kazakh companies only. EN + RU UI.
 
 ## Current stack and layout
-- Frontend: plain HTML pages in the root, `css/styles.css`, `js/*.js` (vanilla JS),
-  `js/translations.js` (EN/RU), `data/companies.js` (12 demo companies, also used for seeding).
-- Backend: `server/` — Node 22 + Express 5 + `pg`.
-  - `server/schema.sql` — the schema (drops and recreates everything).
-  - `server/db.js` — connection pool + `npm run db:setup` (runs schema, seeds demo data).
-  - `server/server.js` — REST API (`/api/auth/*`, `/api/companies`, `/api/stats`,
-    `/api/dashboard`, `/api/investments`, `/api/payments/confirm`, certificate PDF).
-- Config: `server/.env` (copy from `.env.example`; `DATABASE_URL`, `JWT_SECRET`, `FRONTEND_ORIGIN`).
-- `render.yaml` — Render deploy config from the web class (may be removed/renamed).
+Team: Zoirov Anushervon, Serikkazin Alikhan, Gurkin Alexey (README lists names only).
+Runs locally only for now (Render deploy removed); may move to an online Postgres later.
 
-Current schema is only 3 tables: `users`, `companies`, `investments` (with text CHECK
-constraints for role/stage/status, money as BIGINT tenge, one company per owner).
+- `database/` — the graded part: `schema/` (numbered SQL: tables, indexes, views, triggers),
+  `data/` (lookups + generated sample data), `generator/` (data generator; `featured-companies.js`
+  = 12 hand-written companies placed first), `queries/` (admin-panel queries by syllabus topic).
+- `server/` — Node 22 + Express 5 + `pg`. `app.js` (API + serves `web/`), `db.js` (pool + `npm run db:setup`),
+  `certificate/` (PDF fonts). `.env` from `.env.example` (`DATABASE_URL` → db `ortaq`, `JWT_SECRET`).
+- `web/` — HTML pages, `css/`, `images/`, `js/` = `i18n.js` (EN/RU), `api.js`, `helpers.js`,
+  `components.js`, `layout.js`, plus `js/pages/<page>.js` (one per page, index → home.js).
+- `docs/` — ER diagram and design notes.
 
 ## Goals for this project (agreed so far)
-1. **Rename/strip web-class leftovers** — JS files are named after web-class teammates
-   (`anushervon.js`, `darkhan.js`, `sabina.js`, `assem.js`); README and `docs/SPEC.md`
-   describe the web-class rubric (Midterm 2 features, per-member ownership, GitHub Pages).
-   The user will ask for this renaming after pushing the first version.
+1. ~~Strip web-class leftovers~~ — done 2026-12-01 (files renamed, README/LICENSE rewritten).
 2. **Redesign the database to be much better** — properly normalized (e.g. lookup tables
    for industries/cities/stages/statuses instead of free text, separate tables where the
    current design packs data into one row), sensible keys, constraints, indexes, and

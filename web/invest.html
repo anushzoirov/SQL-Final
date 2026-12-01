@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Invest — ORTAQ</title>
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="js/i18n.js" defer></script>
+  <script src="js/api.js" defer></script>
+  <script src="js/helpers.js" defer></script>
+  <script src="js/components.js" defer></script>
+  <script src="js/layout.js" defer></script>
+  <script src="js/pages/invest.js" defer></script>
+</head>
+<body>
+  <main>
+    <div class="container form-page">
+      <header class="page-head">
+        <p><a id="back-link" href="marketplace.html" data-i18n="invest.back">Back to the company</a></p>
+        <h1 id="invest-title" data-i18n="invest.title">Invest</h1>
+        <p id="invest-lead"></p>
+      </header>
+
+      <div id="form-notice"></div>
+
+      <form id="invest-form" class="form-grid hidden" novalidate>
+        <div class="field">
+          <label for="amount" data-i18n="invest.amount">Amount to invest</label>
+          <div class="input-prefix">
+            <span aria-hidden="true">₸</span>
+            <input id="amount" name="amount" type="number" inputmode="numeric" step="1000" required>
+          </div>
+          <p class="hint" id="amount-hint"></p>
+          <p class="field-error" id="amount-error"></p>
+        </div>
+
+        <div class="calc-result" aria-live="polite">
+          <strong id="share">0%</strong>
+          <span id="share-text"></span>
+        </div>
+
+        <div class="field">
+          <label class="check"><input type="checkbox" id="risk" name="risk"> <span data-i18n="invest.risk">I understand that small businesses can fail and I could lose the money I invest.</span></label>
+          <p class="field-error" id="risk-error"></p>
+        </div>
+
+        <button class="btn btn-primary" type="submit" id="submit-btn" data-i18n="invest.submit">Continue to payment</button>
+      </form>
+    </div>
+  </main>
+</body>
+</html>

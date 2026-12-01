@@ -2,11 +2,11 @@
   "name": "ortaq-server",
   "version": "1.0.0",
   "description": "API and database for ORTAQ — equity marketplace for Kazakhstan's small businesses",
-  "main": "server.js",
+  "main": "app.js",
   "private": true,
   "scripts": {
-    "start": "node --env-file-if-exists=.env server.js",
-    "dev": "node --watch --env-file-if-exists=.env server.js",
+    "start": "node --env-file-if-exists=.env app.js",
+    "dev": "node --watch --env-file-if-exists=.env app.js",
     "db:setup": "node --env-file-if-exists=.env db.js"
   },
   "engines": {
