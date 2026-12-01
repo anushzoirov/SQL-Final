@@ -16,7 +16,7 @@ done and separate — do not touch it from here. Only files committed in git wer
 
 ORTAQ = an equity marketplace for Kazakhstan's small businesses: businesses list a
 funding round, investors buy a share (equity %), pay (simulated), and get a PDF certificate.
-Two roles: `investor` and `business`. Fictional Kazakh companies only. EN + RU UI.
+Roles: `investor`, `business` and `admin` (admins review rounds; platform keeps a 5% fee). Fictional Kazakh companies only. EN + RU UI.
 
 ## Current stack and layout
 Team: Zoirov Anushervon, Serikkazin Alikhan, Gurkin Alexey (README lists names only).
@@ -31,15 +31,20 @@ Runs locally only for now (Render deploy removed); may move to an online Postgre
   `components.js`, `layout.js`, plus `js/pages/<page>.js` (one per page, index → home.js).
 - `docs/` — ER diagram and design notes.
 
-## Goals for this project (agreed so far)
-1. ~~Strip web-class leftovers~~ — done 2026-12-01 (files renamed, README/LICENSE rewritten).
-2. **Redesign the database to be much better** — properly normalized (e.g. lookup tables
-   for industries/cities/stages/statuses instead of free text, separate tables where the
-   current design packs data into one row), sensible keys, constraints, indexes, and
-   possibly views / functions / triggers. Keep the app working against the new schema.
-3. **Large realistic sample data** — **more than 1000 businesses and more than 1000 users,
-   generated separately**, plus related rows (investments etc.). Realistic Kazakh names,
-   cities, phone formats, dates. Should be reproducible (seed script / SQL file).
+## Status (2026-12-01): all three goals built and committed locally (not pushed)
+1. Web-class leftovers removed; new folder structure.
+2. New schema: 16 tables, composite-FK role enforcement, partial unique indexes,
+   4 views, 5 triggers (T1 validate investment, T2 no overfunding, T3 mark funded,
+   T4 issue certificate, T5 status history). Design doc: `docs/database-design.md`.
+3. Sample data generator (`database/generator/generate.js`, fixed seed) →
+   `database/data/02_sample_data.sql`: 2,603 users, 1,100 companies, ~28.8k investments.
+   Events are time-ordered so all rows pass through the triggers; periodic ANALYZE keeps
+   the load ~15 s.
+- Admin panel (`web/admin/`, `server/routes/admin.js`) runs named queries from
+  `database/queries/admin_queries.sql` (loaded by `server/lib/queries.js`).
+- Demo password for every account: `demo12345` (admins: anushervon@/alikhan@/alexey@ortaq.kz).
+- The user's real Postgres has not been set up yet: needs `server/.env` with their password,
+  then `createdb ortaq` and `npm run db:setup`.
 
 ## How to work with this user
 - New to git. They create the GitHub repo and push themselves — explain git steps simply
