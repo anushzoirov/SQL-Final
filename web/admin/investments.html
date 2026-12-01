@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Live investments — ORTAQ Admin</title>
+  <link rel="icon" href="../images/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="../css/admin.css">
+  <script src="../js/i18n.js" defer></script>
+  <script src="../js/api.js" defer></script>
+  <script src="../js/helpers.js" defer></script>
+  <script src="../js/components.js" defer></script>
+  <script src="../js/admin/admin.js" defer></script>
+  <script src="../js/admin/investments.js" defer></script>
+</head>
+<body class="admin" data-page="investments">
+  <main id="admin-main">
+      <header class="admin-head">
+        <div><h1>Live investments</h1><p id="live-updated">The newest investments and the result of their latest payment attempt.</p></div>
+        <div class="admin-tools">
+          <select id="status" aria-label="Payment status">
+            <option value="">All payments</option>
+            <option value="success">Successful</option>
+            <option value="pending">Pending</option>
+            <option value="failed">Failed</option>
+          </select>
+          <label class="check"><input type="checkbox" id="auto" checked> <span>Refresh every 10 s</span></label>
+        </div>
+      </header>
+      <div id="live-table"><p class="loading">Loading…</p></div>
+  </main>
+</body>
+</html>

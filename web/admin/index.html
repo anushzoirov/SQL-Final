@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Overview — ORTAQ Admin</title>
+  <link rel="icon" href="../images/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="../css/admin.css">
+  <script src="../js/i18n.js" defer></script>
+  <script src="../js/api.js" defer></script>
+  <script src="../js/helpers.js" defer></script>
+  <script src="../js/components.js" defer></script>
+  <script src="../js/admin/admin.js" defer></script>
+  <script src="../js/admin/overview.js" defer></script>
+</head>
+<body class="admin" data-page="overview">
+  <main id="admin-main">
+      <header class="admin-head">
+        <div><h1>Overview</h1><p id="ov-date">Platform totals and revenue</p></div>
+        <div class="admin-tools"><a class="btn btn-outline" href="insights.html">See the SQL behind these numbers</a></div>
+      </header>
+      <div id="ov-notice"></div>
+      <section class="kpis" id="kpis" aria-label="Key numbers"><p class="loading">Loading…</p></section>
+      <section class="card">
+        <h2>ORTAQ revenue per month</h2>
+        <p class="card-sub">The 5% fee kept from every successful payment (3% during the launch promotion until April 2025).</p>
+        <div class="chart" id="chart-revenue"></div>
+        <div class="legend"><span><i style="background:var(--brand)"></i>5% fee</span><span><i style="background:#B45309"></i>3% launch fee</span></div>
+      </section>
+      <div class="grid-2">
+        <section class="card"><h2>Revenue by industry</h2><p class="card-sub">Fees earned, grouped by the company's industry.</p><div class="bar-chart" id="chart-industry"></div></section>
+        <section class="card"><h2>Money invested by region</h2><p class="card-sub">Regions with no companies still appear (LEFT JOIN).</p><div class="bar-chart" id="chart-region"></div></section>
+      </div>
+      <div class="grid-2">
+        <section class="card"><h2>Payment methods</h2><p class="card-sub">Attempts, including failed ones, and how many succeeded.</p><div id="table-methods"></div></section>
+        <section class="card"><h2>Funding rounds by status</h2><p class="card-sub">Every round ever submitted.</p><div class="bar-chart" id="chart-status"></div></section>
+      </div>
+      <section class="card" style="margin-top:16px">
+        <div class="admin-head" style="margin-bottom:12px"><div><h2>Latest investments</h2></div><a href="investments.html">Open the live list</a></div>
+        <div id="table-latest"></div>
+      </section>
+  </main>
+</body>
+</html>
