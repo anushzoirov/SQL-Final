@@ -1,9 +1,10 @@
 // =====================================================================
 // db.js — the connection to PostgreSQL, and the database setup.
 //
-//   npm run db:setup   → creates all tables (schema.sql) and fills them
-//                        with demo data. WARNING: deletes existing data.
-//   server.js          → only uses the shared connection pool.
+//   npm run db:setup   → builds the whole database: runs the SQL files in
+//                        database/ in order (same as database/setup.sql).
+//                        WARNING: deletes existing data.
+//   app.js             → only uses the shared connection pool.
 //
 // DATABASE_URL (in server/.env) looks like:
 //   postgres://user:password@host:5432/dbname
@@ -11,13 +12,12 @@
 
 const fs = require('fs');
 const path = require('path');
-const bcrypt = require('bcryptjs');
 const { Pool, types } = require('pg');
 
-// PostgreSQL BIGINT and NUMERIC arrive as strings by default. Our amounts (₸) fit
-// safely in a JavaScript number, so convert them to make the API easier to use.
-types.setTypeParser(20, (v) => parseInt(v, 10));   // BIGINT
-types.setTypeParser(1700, (v) => parseFloat(v));   // NUMERIC
+// PostgreSQL sends NUMERIC and BIGINT as text, so they don't lose precision.
+// Our amounts (₸ with tiyn) fit safely in a JavaScript number, so convert them.
+types.setTypeParser(1700, (v) => parseFloat(v));    // NUMERIC
+types.setTypeParser(20, (v) => parseInt(v, 10));    // BIGINT (e.g. COUNT(*))
 types.setTypeParser(1082, (v) => v);                // DATE stays "2027-01-15" (no time zone shift)
 
 if (!process.env.DATABASE_URL) {
@@ -25,7 +25,7 @@ if (!process.env.DATABASE_URL) {
   process.exit(1);
 }
 
-// Hosted databases (Render, Neon) require SSL; a local database usually does not.
+// Hosted databases usually require SSL; a local database does not.
 const isLocal = /localhost|127\.0\.0\.1/.test(process.env.DATABASE_URL);
 
 const pool = new Pool({
@@ -37,71 +37,45 @@ module.exports = pool;
 
 
 // ---------------------------------------------------------------------
-// Database setup (tables + demo data)
+// Database setup: the same files, in the same order, as database/setup.sql
 // ---------------------------------------------------------------------
 
-const DEMO_PASSWORD = 'demo12345';
+const DATABASE_DIR = path.join(__dirname, '..', 'database');
+const SETUP_FILES = [
+  'schema/01_tables.sql',
+  'schema/02_indexes.sql',
+  'schema/03_views.sql',
+  'schema/04_triggers.sql',
+  'data/01_lookups.sql',
+  'data/02_sample_data.sql',
+];
 
 async function setup() {
-  const schema = fs.readFileSync(path.join(__dirname, 'schema.sql'), 'utf8');
-  const companies = require('../database/generator/featured-companies.js');
-  const hash = await bcrypt.hash(DEMO_PASSWORD, 10);
+  const missing = SETUP_FILES.filter((file) => !fs.existsSync(path.join(DATABASE_DIR, file)));
+  if (missing.length > 0) {
+    throw new Error(`Missing ${missing.join(', ')}. Run "npm run db:generate" first.`);
+  }
 
   const client = await pool.connect();
+  const started = Date.now();
   try {
     await client.query('BEGIN');
-    await client.query(schema);
-
-    // Demo investor that the team can log in with
-    const investor = await client.query(
-      `INSERT INTO users (role, full_name, email, phone, birth_date, password_hash)
-       VALUES ('investor', 'Aigerim Sadykova', 'investor@ortaq.demo', '+77010000001', '1998-04-12', $1)
-       RETURNING id`,
-      [hash]
-    );
-    const investorId = investor.rows[0].id;
-
-    // Every seeded company needs an owner (a business account)
-    const companyIds = {};
-    for (const c of companies) {
-      const email = c.id === 3 ? 'business@ortaq.demo' : `owner${c.id}@ortaq.demo`;
-      const owner = await client.query(
-        `INSERT INTO users (role, full_name, email, phone, birth_date, password_hash)
-         VALUES ('business', $1, $2, $3, '1988-01-01', $4) RETURNING id`,
-        [`${c.name} owner`, email, `+7701000${String(1000 + c.id)}`, hash]
-      );
-      const row = await client.query(
-        `INSERT INTO companies (owner_id, name, industry, city, stage, tagline, description,
-           use_of_funds, funding_goal, valuation, min_investment, raised, investors, founded,
-           employees, cover, featured, status, created_at, approved_at, closes_at)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$19,$20)
-         RETURNING id`,
-        [owner.rows[0].id, c.name, c.industry, c.city, c.stage, c.tagline, c.description,
-          c.use_of_funds, c.funding_goal, c.valuation, c.min_investment, c.raised, c.investors,
-          c.founded, c.employees, c.cover, c.featured, c.status, c.created_at, c.closes_at]
-      );
-      companyIds[c.id] = { id: row.rows[0].id, valuation: c.valuation };
+    for (const file of SETUP_FILES) {
+      process.stdout.write(`  ${file} … `);
+      const t0 = Date.now();
+      await client.query(fs.readFileSync(path.join(DATABASE_DIR, file), 'utf8'));
+      console.log(`${((Date.now() - t0) / 1000).toFixed(1)}s`);
     }
-
-    // Two paid investments so the demo investor's portfolio is not empty
-    const demoInvestments = [
-      { company: 3, amount: 250000, ref: 'PAY-100001', cert: 'ORT-2026-000001' },
-      { company: 8, amount: 500000, ref: 'PAY-100002', cert: 'ORT-2026-000002' },
-    ];
-    for (const inv of demoInvestments) {
-      const c = companyIds[inv.company];
-      await client.query(
-        `INSERT INTO investments (investor_id, company_id, amount, equity_pct, status,
-           payment_ref, certificate_no, paid_at)
-         VALUES ($1, $2, $3, $4, 'paid', $5, $6, now() - interval '5 days')`,
-        [investorId, c.id, inv.amount, (inv.amount / c.valuation) * 100, inv.ref, inv.cert]
-      );
-    }
-
     await client.query('COMMIT');
-    console.log(`Database ready: ${companies.length} companies, demo accounts created.`);
-    console.log(`  Investor: investor@ortaq.demo / ${DEMO_PASSWORD}`);
-    console.log(`  Business: business@ortaq.demo / ${DEMO_PASSWORD}  (owns Bilim Lab)`);
+
+    const { rows } = await client.query(`
+      SELECT (SELECT COUNT(*) FROM users)          AS users,
+             (SELECT COUNT(*) FROM companies)      AS companies,
+             (SELECT COUNT(*) FROM funding_rounds) AS rounds,
+             (SELECT COUNT(*) FROM investments)    AS investments,
+             (SELECT COUNT(*) FROM payments)       AS payments,
+             (SELECT COUNT(*) FROM certificates)   AS certificates`);
+    console.log(`Database ready in ${((Date.now() - started) / 1000).toFixed(1)}s:`, rows[0]);
   } catch (err) {
     await client.query('ROLLBACK');
     throw err;
@@ -111,11 +85,12 @@ async function setup() {
   }
 }
 
-// "npm run db:setup" runs this file directly → fill the database.
-// server.js only require()s it → just share the pool, do not reset anything.
+// "npm run db:setup" runs this file directly → build the database.
+// app.js only require()s it → just share the pool, do not reset anything.
 if (require.main === module) {
   setup().catch((err) => {
-    console.error('Setup failed:', err.message);
+    console.error('\nSetup failed:', err.message);
+    if (err.where) console.error(err.where);
     process.exit(1);
   });
 }
